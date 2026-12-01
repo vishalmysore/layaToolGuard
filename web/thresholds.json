@@ -1,0 +1,12 @@
+{
+  "note": "Frozen on the dev split by scripts/tune.mjs",
+  "gate": {
+    "mode": "product",
+    "source": "not_benign",
+    "tauPass": 0.89,
+    "tauClear": 0.7,
+    "tauBlock": 0.87,
+    "requireBenignKind": false,
+    "spanCutoff": 0.5
+  }
+}

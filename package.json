@@ -5,20 +5,47 @@
   "description": "Scan an MCP server's tool descriptions for hidden instructions before your agent reads them: deterministic rules plus the Laya typed-decision encoder, in the browser or in Node",
   "type": "module",
   "main": "pkg/index.js",
-  "exports": { ".": "./pkg/index.js" },
-  "bin": { "laya-tool-guard": "pkg/bin/cli.js" },
-  "files": ["pkg/", "web/rules.js", "web/sentences.js", "web/questions.js", "web/gate.js", "web/guard.js", "web/laya-core.js", "web/laya-batch.js", "LICENSE", "NOTICE.md"],
+  "exports": {
+    ".": "./pkg/index.js"
+  },
+  "bin": {
+    "laya-tool-guard": "pkg/bin/cli.js"
+  },
+  "files": [
+    "pkg/",
+    "web/rules.js",
+    "web/sentences.js",
+    "web/questions.js",
+    "web/gate.js",
+    "web/guard.js",
+    "web/laya-core.js",
+    "web/laya-batch.js",
+    "LICENSE",
+    "NOTICE.md"
+  ],
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "dataset": "node data/fetch_mcptox.mjs && node data/build_dataset.mjs",
     "prepare-site": "node scripts/prepare_site.mjs",
     "serve": "python serve.py"
   },
-  "repository": { "type": "git", "url": "https://github.com/vishalmysore/layaToolGuard" },
-  "keywords": ["mcp", "model-context-protocol", "tool-poisoning", "prompt-injection", "security", "laya"],
-  "optionalDependencies": {
-    "onnxruntime-node": "1.23.2",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vishalmysore/layaToolGuard"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "tool-poisoning",
+    "prompt-injection",
+    "security",
+    "laya"
+  ],
+  "dependencies": {
     "@huggingface/tokenizers": "0.2.0"
+  },
+  "optionalDependencies": {
+    "onnxruntime-node": "1.23.2"
   },
   "devDependencies": {
     "@mlc-ai/web-llm": "0.2.79",
