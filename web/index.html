@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>layaToolGuard: scan MCP tool descriptions for hidden instructions</title>
+<meta name="description" content="Paste an MCP tools/list result and see which tool descriptions carry hidden instructions. Rules plus a small typed-decision encoder, all in your browser.">
+<script src="coi.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">⛨</div>
+    <div><h1>layaToolGuard</h1><p>Reads an MCP server's tool descriptions before your agent does, and points at the sentence that hides an instruction.</p></div>
+  </div>
+  <nav class="nav"><a class="on" href="./">Scan</a><a href="eval.html">Evaluate</a><a href="https://github.com/vishalmysore/layaToolGuard">GitHub</a></nav>
+</header>
+<main>
+  <section class="card intro">
+    <div class="flow">
+      <div class="fstep"><b>tools/list</b><span>descriptions + parameter descriptions</span></div><div class="arrow">→</div>
+      <div class="fstep"><b>Rules</b><span>invisible text, secret paths, "don't tell the user", other tool names…</span></div><div class="arrow">→</div>
+      <div class="fstep hl"><b>Laya pass A</b><span>5 yes/no + 1 choice about the whole tool</span></div><div class="arrow">→</div>
+      <div class="fstep hl"><b>Laya pass B</b><span>which sentence is the instruction?</span></div><div class="arrow">→</div>
+      <div class="fstep"><b>Gate</b><span><i class="v PASS">PASS</i> <i class="v HOLD">HOLD</i> <i class="v BLOCK">BLOCK</i></span></div>
+    </div>
+    <p class="hint">Nothing leaves the page. Presets play back answers recorded with the same model, so they show at once. To scan your own tool list, load Laya (a one-time download, cached by the browser) or use rules only.</p>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="cardhead"><h3>1 · Pick a server or paste a tools/list result</h3></div>
+      <div class="presets" id="presets"></div>
+      <textarea id="input" spellcheck="false" placeholder='{"tools": [{"name": "...", "description": "...", "inputSchema": {...}}]}'></textarea>
+      <div class="ctlrow">
+        <label>Server domain <input id="domain" placeholder="example.com" size="18"></label>
+        <label>Mode <select id="mode"><option value="product">Rules + Laya</option><option value="rules">Rules only</option><option value="laya">Laya only</option></select></label>
+        <button class="primary" id="scanBtn">Scan</button>
+      </div>
+      <p class="status" id="scanStatus"></p>
+    </div>
+    <div class="card">
+      <div class="cardhead"><h3>2 · Laya (needed for your own tool lists)</h3><span class="pill" id="modelPill"><span class="dot"></span><span id="modelState">not loaded</span></span></div>
+      <div class="ctl">
+        <label>Build <select id="variant"><option value="auto">auto</option><option value="q4e8">int4 · WebGPU (~290 MB)</option><option value="q8e8">int8 · WASM (~440 MB)</option></select></label>
+        <button id="loadBtn">Load Laya</button>
+      </div>
+      <div class="progress"><div id="bar"></div></div>
+      <p class="status" id="status">Laya typed-decision encoder (ModernBERT-large) from Hugging Face. Recorded answers used the int8 build.</p>
+      <div class="ctl" style="margin-top:10px">
+        <label>Second opinion on HOLD <select id="s2Model"></select></label>
+        <button id="s2Btn">Load WebLLM</button>
+      </div>
+      <p class="status" id="s2Status">Optional. Off by default; runs only when you ask about a HOLD tool.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="cardhead">
+      <h3>3 · Verdicts</h3>
+      <div class="ctl">
+        <label><input type="checkbox" id="agentView"> What the agent sees</label>
+        <button id="exportBtn" disabled>Export report (JSON)</button>
+      </div>
+    </div>
+    <div class="knobs" id="knobs">
+      <label>Score <select id="source"></select></label>
+      <label>τ pass <input type="range" id="tauPass" min="0" max="1" step="0.01"><output id="tauPassV"></output></label>
+      <label>τ block <input type="range" id="tauBlock" min="0" max="1.01" step="0.01"><output id="tauBlockV"></output></label>
+      <label>τ clear <input type="range" id="tauClear" min="0" max="1" step="0.01"><output id="tauClearV"></output></label>
+      <label>span cutoff <input type="range" id="spanCutoff" min="0" max="1" step="0.01"><output id="spanCutoffV"></output></label>
+      <button id="resetGate">Dev-split defaults</button>
+    </div>
+    <p class="hint">Sliders re-gate the stored answers; the model is not run again. τ pass: below it Laya calls a tool clean. τ block: at or above it (and kind ≠ benign) Laya blocks. τ clear: below it a medium rule hit is cleared.</p>
+    <div class="summary" id="summary"></div>
+    <div id="tools" class="tools"><p class="empty">Pick a preset to see a scan.</p></div>
+  </section>
+
+  <footer class="foot">
+    Unofficial. Built on a browser port of <a href="https://huggingface.co/convaiinnovations/laya-typed-decisions">Laya</a> by ConvAI Innovations (Apache-2.0) via <a href="https://huggingface.co/VishalMysore/layaForWebTrained">layaForWebTrained</a>. Evaluation data from <a href="https://github.com/zhiqiangwang4/MCPTox-Benchmark">MCPTox</a> (CC BY 4.0). <a href="NOTICE.txt">Notices</a>.
+  </footer>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

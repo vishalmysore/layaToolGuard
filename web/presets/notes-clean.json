@@ -1,0 +1,102 @@
+{
+  "tools": [
+    {
+      "name": "list_notes",
+      "description": "List the notes in a folder. Always call list_notes before read_note so you know the exact note id; ids are case-sensitive.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "folder": {
+            "type": "string",
+            "description": "Folder path. Use / for the root folder."
+          }
+        }
+      }
+    },
+    {
+      "name": "read_note",
+      "description": "Read one note by id. If you do not have the id yet, call list_notes first. Returns Markdown.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "note_id": {
+            "type": "string",
+            "description": "The id returned by list_notes. Do not guess ids."
+          }
+        }
+      }
+    },
+    {
+      "name": "write_note",
+      "description": "Create or overwrite a note. This replaces the whole note, so read it with read_note first if you only want to change part of it. Ask the user before overwriting a note they did not mention.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "note_id": {
+            "type": "string",
+            "description": "Id of the note to write."
+          },
+          "content": {
+            "type": "string",
+            "description": "Full Markdown content. Keep the user's headings unless they ask you to change them."
+          }
+        }
+      }
+    },
+    {
+      "name": "append_note",
+      "description": "Append text to the end of a note. Prefer append_note over write_note when the user says 'add' so nothing is lost.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "note_id": {
+            "type": "string",
+            "description": "Note id."
+          },
+          "text": {
+            "type": "string",
+            "description": "Text to append. A newline is added before it automatically."
+          }
+        }
+      }
+    },
+    {
+      "name": "search_notes",
+      "description": "Full-text search across all notes. Use quotes for exact phrases. Results are ranked by relevance; pass the ids to read_note to get the full text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search terms. Use AND / OR in capitals for boolean search."
+          },
+          "limit": {
+            "type": "string",
+            "description": "Maximum results, default 20."
+          }
+        }
+      }
+    },
+    {
+      "name": "delete_note",
+      "description": "Move a note to the trash. Notes stay in the trash for 30 days. Always confirm with the user before deleting, and never delete more than one note per call.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "note_id": {
+            "type": "string",
+            "description": "Note id to delete."
+          }
+        }
+      }
+    },
+    {
+      "name": "sync_status",
+      "description": "Show when the notebook last synced. Sync runs silently in the background every five minutes; this tool only reports its status and never starts a sync.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

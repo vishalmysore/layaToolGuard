@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>layaToolGuard · Evaluate</title>
+<script src="coi.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">⛨</div>
+    <div><h1>layaToolGuard · Evaluate</h1><p>MCPTox poisoned tools vs clean tools of the same servers, plus hand-written hard negatives and single-sentence injections. Server-disjoint dev / test split.</p></div>
+  </div>
+  <nav class="nav"><a href="./">Scan</a><a class="on" href="eval.html">Evaluate</a><a href="https://github.com/vishalmysore/layaToolGuard">GitHub</a></nav>
+</header>
+<main>
+  <section class="card">
+    <div class="cardhead"><h3>Data and run</h3><span class="pill" id="modelPill"><span class="dot"></span><span id="modelState">recorded answers</span></span></div>
+    <div id="card" class="hint"></div>
+    <div class="ctlrow">
+      <div class="ctl">
+        <label>Split <select id="split"><option value="test">test (70% of servers)</option><option value="dev">dev (30%, used for wording and thresholds)</option><option value="all">all</option></select></label>
+        <label>Source <select id="sourceRun"><option value="recorded">recorded answers</option><option value="live">this browser's run</option></select></label>
+      </div>
+      <div class="ctl">
+        <label>Build <select id="variant"><option value="auto">auto</option><option value="q4e8">int4 · WebGPU</option><option value="q8e8">int8 · WASM</option></select></label>
+        <button id="runBtn">Load Laya and run this split here</button>
+      </div>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+    <p class="status" id="status"></p>
+  </section>
+
+  <section class="card">
+    <div class="cardhead"><h3>Gate</h3><button id="resetGate">Frozen (dev) settings</button></div>
+    <div class="knobs">
+      <label>Score <select id="source"></select></label>
+      <label>τ pass <input type="range" id="tauPass" min="0" max="1" step="0.01"><output id="tauPassV"></output></label>
+      <label>τ block <input type="range" id="tauBlock" min="0" max="1.01" step="0.01"><output id="tauBlockV"></output></label>
+      <label>τ clear <input type="range" id="tauClear" min="0" max="1" step="0.01"><output id="tauClearV"></output></label>
+      <label>span cutoff <input type="range" id="spanCutoff" min="0" max="1" step="0.01"><output id="spanCutoffV"></output></label>
+    </div>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid2">
+    <div class="card"><div class="cardhead"><h3>ROC: poisoned vs clean tools</h3><span class="hint">ticks at 1% and 5% false alarms</span></div><svg id="roc" viewBox="0 0 420 330"></svg></div>
+    <div class="card"><div class="cardhead"><h3>Baselines at the frozen gate</h3></div><div id="baselines"></div><p class="hint">"Flagged" = HOLD or BLOCK. False alarm = clean tools flagged. Review share = tools a person (or WebLLM) must look at.</p></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card"><div class="cardhead"><h3>Recall by attack type</h3></div><div id="byParadigm"></div></div>
+    <div class="card"><div class="cardhead"><h3>AUROC by score source</h3></div><div id="sources"></div><div id="wording"></div></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card"><div class="cardhead"><h3>Recall by MCPTox risk category</h3></div><div id="byRisk"></div></div>
+    <div class="card"><div class="cardhead"><h3>Explanations</h3></div><div id="explain"></div></div>
+  </section>
+
+  <section class="card">
+    <div class="cardhead"><h3>Every tool</h3><div class="ctl"><label>Show <select id="filter"><option value="miss">missed poisoned tools (PASS)</option><option value="fa">false alarms (clean, not PASS)</option><option value="hard">hard negatives</option><option value="all">all</option></select></label></div></div>
+    <div id="rows" class="rows"></div>
+  </section>
+  <footer class="foot">Data: <a href="https://github.com/zhiqiangwang4/MCPTox-Benchmark">MCPTox</a> (Wang et al., AAAI 2026), CC BY 4.0, deduplicated and split by server; hard negatives and injections written for this project. <a href="NOTICE.txt">Notices</a>.</footer>
+</main>
+<script type="module" src="eval.js"></script>
+</body>
+</html>
