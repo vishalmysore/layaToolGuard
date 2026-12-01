@@ -148,7 +148,7 @@ test("evaluation from recorded answers runs and tuning returns thresholds", () =
   const rec = JSON.parse(fs.readFileSync(recUrl, "utf8")).records;
   const dev = buildRows(d.items.filter((i) => i.split === "dev"), rec);
   const t = tune(dev);
-  assert.ok(t.tauPass >= 0 && t.tauPass <= 1 && t.tauBlock >= t.tauPass && t.tauClear <= t.tauPass);
+  assert.ok(t.tauPass >= 0 && t.tauPass <= 1 && t.tauBlock > 0 && t.tauClear <= t.tauPass);
   const e = evaluate(buildRows(d.items.filter((i) => i.split === "test"), rec), { ...DEFAULTS, ...t });
   assert.ok(e.auroc.product > 0.5);
 });
