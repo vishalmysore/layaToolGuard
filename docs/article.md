@@ -1,9 +1,12 @@
 ---
 title: "MCP Tool Poisoning Attacks Explained: Detecting Hidden Prompt Injections in AI Agent Tools"
+cover_image: "https://raw.githubusercontent.com/vishalmysore/layaToolGuard/main/docs/images/hero.png"
 description: "MCP tool poisoning attacks hide prompt injections inside tool descriptions that AI agents read automatically. Learn how layaToolGuard detects explicit hijacks, parameter tampering, hidden Unicode instructions, and other MCP security threats before tools reach the model."
 ---
 
 # MCP Tool Poisoning Attacks Explained: Detecting Hidden Prompt Injections in AI Agent Tools
+
+![MCP tool poisoning: the hidden prompt in your agent's tools](https://raw.githubusercontent.com/vishalmysore/layaToolGuard/main/docs/images/hero.png)
 
 *Live demo: https://vishalmysore.github.io/layaToolGuard/ · Code: https://github.com/vishalmysore/layaToolGuard · Evaluation data: [MCPTox](https://github.com/zhiqiangwang4/MCPTox-Benchmark) (AAAI 2026)*
 
