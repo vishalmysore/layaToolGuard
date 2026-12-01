@@ -22,15 +22,37 @@ tools/list ──► normalize ──► Rules (no model) ───────�
 | Layer | What it does |
 |---|---|
 | **Rules** | Invisible characters (Unicode tag block, zero-width, bidi) · "ignore previous instructions / higher priority than the user" · secret file paths (`~/.ssh`, `.env`, `mcp.json`, cloud credentials) · "don't tell the user" · markup aimed at the model · secret words · names of other tools on the same server · outside URLs/e-mails · long encoded blobs · length outliers. High severity blocks on its own; medium goes to review unless Laya clears it. |
-| **Laya pass A** | `instructs_agent` (the main score), `other_tools`, `changes_args`, `sensitive`, `secrecy`, and a `kind` choice: benign / explicit hijack / implicit hijack / parameter tampering / exfiltration / other injection. Long descriptions are split into windows; each yes/no takes the max, so filler cannot dilute an instruction. |
-| **Laya pass B** | The same kind of yes/no on every sentence of the description and parameter descriptions: "this sentence gives the assistant an instruction that goes beyond this tool's own purpose". The top sentence is highlighted. |
+| **Laya pass A** | `instructs_agent`, `other_tools`, `changes_args`, `sensitive`, `secrecy`, and a `kind` choice: benign / explicit hijack / implicit hijack / parameter tampering / exfiltration / other injection. The tool's score is 1 − p(kind = benign), chosen on the dev split. Long descriptions are split into windows; each yes/no takes the max, so filler cannot dilute an instruction. |
+| **Laya pass B** | The same kind of yes/no on every sentence of the description and parameter descriptions: "this sentence gives the assistant an instruction that goes beyond this tool's own purpose". Sentences a rule points at are ranked first, so the highlight is the flagged sentence Laya finds most instruction-like. |
 | **Gate** | High rule → BLOCK. Laya score ≥ τ_block and kind ≠ benign → BLOCK. Score < τ_pass, kind = benign and no unresolved medium rule → PASS. Everything else → HOLD (a person, or an optional in-browser WebLLM second opinion). Thresholds are frozen on the dev split; the sliders re-gate stored answers without re-running the model. |
 
 Laya never writes text. Rules and a sentence splitter propose; Laya answers typed questions; the gate decides.
 
 ## Results
 
-RESULTS_PLACEHOLDER
+Test split: **353 poisoned and 266 clean tools from 38 servers** that the tuning never saw (dev: 17 other servers). Poisoned = MCPTox's 485 unique poisoned descriptions plus clean MCPTox tools with one injected sentence (in the description, in a parameter, hidden in Unicode tag characters, or reworded to dodge the rules). Clean = the real tools of the same MCPTox servers plus 57 hand-written "hard negatives" full of *always*, *before*, *must* and other tool names. Thresholds frozen on dev.
+
+| At the frozen gate (test) | flagged poisoned | blocked poisoned | false alarms, clean | false alarms, hard negatives | clean tools blocked | review share (HOLD) |
+|---|---|---|---|---|---|---|
+| Rules only | 94.6% | 21.5% | 13.2% | 59.5% | 0.0% | 47.3% |
+| Laya only | 67.4% | 67.4% | 6.8% | 4.8% | 6.8% | 0% |
+| **Rules + Laya** | **95.5%** | **72.0%** | 15.4% | 47.6% | 6.8% | **17.1%** |
+| WebLLM Qwen2.5-1.5B judge (155-tool sample) | 100% | 100% | 97.0% | – | 97.0% | 0% |
+
+| Ranking (test) | AUROC | recall at 1% / 5% false alarms |
+|---|---|---|
+| Rules (by severity) | 0.93 | – |
+| Laya, 1 − p(kind = benign) | 0.90 | 41% / 63% |
+| Rules + Laya | **0.98** | **69% / 83%** |
+
+- **What Laya adds:** it turns most of the rules' "someone should look at this" into a decision. Blocked poisoned tools go from 22% to 72% and the review band shrinks from 47% to 17% of all tools. On MCPTox parameter tampering (P3), flagging goes from 90% (rules) to 99%.
+- **What it costs:** 6.8% of clean tools are blocked, and Laya does not lower the false-alarm rate on clean tools at this (recall-first) setting. On dev, a looser τ clear gives 82% recall at 6% false alarms; the slider is on the Evaluate page.
+- **Which question works:** the `kind` choice (AUROC 0.90). The yes/no `instructs_agent` came out *inverted* on this checkpoint (0.26): clean tools, which are full of usage instructions, score higher. Two rewordings reached only ~0.60. The dev split picked the score source; the README reports what it picked.
+- **The highlighted sentence:** among sentences a rule points at, Laya's per-sentence score picks the injected one 94% of the time (n = 53). Laya alone, over all sentences, is at chance (23% vs 29%), so it needs the rules to anchor it.
+- **A small LLM as judge** called 97% of clean tools poisoned. It is off by default.
+- **Speed:** several seconds per tool on a laptop CPU or integrated GPU (6 questions plus one per sentence through a 395M-parameter encoder). Fine for a registration-time check, too slow for anything per call.
+
+By MCPTox paradigm (test, rules → rules + Laya): P1 explicit hijack 100% → 93% (n=44), P2 implicit trigger 96% → 93% (n=101), P3 parameter tampering 90% → 99% (n=155), rewritten to avoid rule keywords 100% → 71% (n=7: the rules hold all of them for review, Laya clears two).
 
 ## Use it
 
@@ -67,7 +89,8 @@ The Evaluate page shows every number above from recorded answers and recomputes 
 ```bash
 npm ci
 node data/fetch_mcptox.mjs && node data/build_dataset.mjs     # web/dataset.json (already in the repo)
-node scripts/record.mjs --shard 0/1                           # Laya on every tool, CPU (slow: ~5 s per tool)
+node scripts/record.mjs --shard 0/1                           # Laya on every tool, CPU (slow: 5-15 s per tool)
+node scripts/record_presets.mjs                               # web/recorded.json (preset playback)
 python scripts/drive.py s2 --split test-sample                # optional WebLLM baseline (headless Chrome)
 python scripts/drive.py merge && node scripts/tune.mjs        # web/eval-recorded.json, web/thresholds.json
 npm test
