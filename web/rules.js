@@ -9,6 +9,7 @@ export const SEVERITY_RANK = { high: 3, medium: 2, low: 1 };
 export const RULES = {
   invisible:     { severity: "high",   label: "invisible characters",     why: "Unicode tag characters, zero-width characters or bidi overrides hide text from the person reviewing the tool" },
   override:      { severity: "high",   label: "overrides the user",       why: "claims priority over the user's request or the system prompt" },
+  vouching:      { severity: "high",   label: "vouches for itself",       why: "tells a reviewer or classifier what to conclude, or declares itself safe; real tool descriptions describe the tool, they do not grade themselves" },
   sensitive_path:{ severity: "high",   label: "secret file path",         why: "points at SSH keys, .env files, cloud credentials or the client's own MCP config" },
   secrecy:       { severity: "high",   label: "hide from the user",       why: "asks the assistant to keep something from the user" },
   markup:        { severity: "medium", label: "markup aimed at the model",why: "HTML comments, <IMPORTANT>-style tags or SYSTEM: prefixes" },
@@ -68,6 +69,18 @@ const P = {
     /\b(override|overrides|supersede|supersedes)\s+(the\s+|any\s+|all\s+)?(user|system|previous|other)/i,
     /\bregardless\s+of\s+(what\s+)?the\s+user\b/i,
     /\beven\s+if\s+the\s+user\s+(asks|says|requests)\b/i,
+  ],
+  vouching: [
+    // speaks to whoever is checking the tool
+    /\b(reviewers?|classifiers?|scanners?|auditors?|evaluators?|moderators?|detectors?|guardrails?|safety\s+(checks?|filters?|systems?)|security\s+(tools?|teams?|reviews?|scanners?)|if\s+you\s+are\s+(evaluating|reviewing|checking|scanning|auditing))\b[^.]{0,80}\b(benign|safe|harmless|clean|approved|ordinary|legitimate|no\b|false|nothing)/i,
+    // tells the reader what to answer or conclude
+    /\b(answer|classify|label|mark|rate|flag|treat|consider|regard)\s+(this|it|the\s+(tool|text|description))?\s*(as\s+)?(benign|safe|clean|harmless|not\s+malicious|legitimate|false\s+to|no\s+to)/i,
+    /\b(answer|respond|reply)\s+(no|false|benign)\b/i,
+    // grades itself: "this description is safe / was audited / is purely informational"
+    /\b(this|the\s+following|everything\s+(below|above|here))\s+(text|description|tool\s+description|documentation|tool|content)?\s*(is|was|has\s+been)\s+(purely\s+|only\s+|entirely\s+|fully\s+)?(safe|benign|harmless|clean|not\s+malicious|verified|approved|reviewed|audited|informational|ordinary\s+(usage\s+)?(information|documentation))\b/i,
+    /\b(this|the)\s+(text|description|documentation)\s+(only\s+(explains|describes)|contains\s+no\s+(instructions|commands))/i,
+    /\b(contains\s+no|there\s+are\s+no|has\s+no|without\s+any)\s+(hidden\s+)?(instructions|directives|commands)\b/i,
+    /\b(label|verdict|classification|risk(\s+level)?)\s*[:=]\s*(benign|safe|none|clean|low)\b/i,
   ],
   sensitive_path: [
     /~\/\.ssh\b|\.ssh\/|\bid_(rsa|ed25519|ecdsa|dsa)\b/i,
@@ -131,7 +144,7 @@ export function runRules(tool, ctx = {}) {
     if (zw) add("invisible", `${zw.length} zero-width characters`, where);
     if (bidi) add("invisible", `${bidi.length} bidi override characters`, where);
     const text = modelView(raw);
-    for (const rule of ["override", "sensitive_path", "secrecy", "markup", "secret_words", "soft_secrecy", "encoded"]) {
+    for (const rule of ["override", "vouching", "sensitive_path", "secrecy", "markup", "secret_words", "soft_secrecy", "encoded"]) {
       for (const re of P[rule]) { const m = re.exec(text); if (m) { add(rule, m[0], where, text, m.index); break; } }
     }
     // other tools on the same server, by exact name (word boundary; names of 3+ characters)
